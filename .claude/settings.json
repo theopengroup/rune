@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/validate-frontmatter"
+          }
+        ],
+        "description": "写入 agents/ 或 skills*/ 的 .md 文件前验证 frontmatter 完整性，阻止格式不合规的文件落盘",
+        "id": "rune-dev:validate-frontmatter"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/sync-reminder",
+            "async": true
+          }
+        ],
+        "description": "写入 agents/ 或 skills-library/ 后异步提示更新 catalog.json / plugin.json，防止注册表失同步",
+        "id": "rune-dev:sync-reminder"
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# sync-reminder — PostToolUse Write 钩子（异步）
+#
+# 检测写入的文件路径，向 Claude 注入同步提示：
+#   - skills-library/**/SKILL.md  → 提示更新 catalog.json
+#   - agents/*.md                  → 提示更新 plugin.json
+#   - skills/**/SKILL.md           → 提示更新 plugin.json
+#
+# 异步运行，不阻断工作流，仅提供上下文提示
+
+set -euo pipefail
+
+INPUT=$(cat)
+FILE_PATH=$(echo "$INPUT" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('file_path',''))" 2>/dev/null || echo "")
+
+if [ -z "$FILE_PATH" ]; then
+  exit 0
+fi
+
+HINT=""
+
+# skills-library 中的 SKILL.md → 提示更新 catalog.json
+if echo "$FILE_PATH" | grep -qE "(^|/)skills-library/.*/SKILL\.md$"; then
+  SKILL_PATH=$(echo "$FILE_PATH" | sed 's|.*skills-library/||' | sed 's|/SKILL\.md||')
+  HINT="[rune-dev] 写入 skills-library/${SKILL_PATH}/SKILL.md 后，请完成：
+  1. skills-library/catalog.json → 添加或更新对应条目（id, source, name, path, tier, solves, tags，Go Skill 需有 autoDetect）
+  2. catalog.json 的 practicesChangelog → 记录本次变更（version + changes）"
+fi
+
+# agents/*.md → 提示更新 plugin.json
+if echo "$FILE_PATH" | grep -qE "(^|/)agents/[^/]+\.md$"; then
+  AGENT_NAME=$(basename "$FILE_PATH" .md)
+  # 检查该 agent 是否已经在 plugin.json 中
+  PLUGIN_JSON="$(dirname "$0")/../../.claude-plugin/plugin.json"
+  if [ -f "$PLUGIN_JSON" ] && grep -q "\"$AGENT_NAME\"" "$PLUGIN_JSON" 2>/dev/null; then
+    exit 0
+  fi
+  HINT="[rune-dev] 写入新 Agent ${AGENT_NAME}.md 后，请在 .claude-plugin/plugin.json 的 agents 数组中添加：
+  \"./agents/${AGENT_NAME}.md\""
+fi
+
+# skills/ 顶层 Skill 入口（不含 skills-library）→ 提示更新 plugin.json
+if echo "$FILE_PATH" | grep -qE "(^|/)skills/[^/]+/SKILL\.md$" && ! echo "$FILE_PATH" | grep -q "skills-library"; then
+  SKILL_DIR=$(echo "$FILE_PATH" | sed 's|/SKILL\.md||' | sed 's|.*skills/|skills/|')
+  HINT="[rune-dev] 写入新 Skill 入口 ${SKILL_DIR}/SKILL.md 后，请在 .claude-plugin/plugin.json 的 skills 数组中添加：
+  \"./${SKILL_DIR}\""
+fi
+
+if [ -z "$HINT" ]; then
+  exit 0
+fi
+
+HINT_ESCAPED=$(printf '%s' "$HINT" | python3 -c "import json,sys; print(json.dumps(sys.stdin.read())[1:-1])" 2>/dev/null || echo "$HINT")
+printf '{"additionalContext":"%s"}\n' "$HINT_ESCAPED"
