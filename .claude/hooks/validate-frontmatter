@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# validate-frontmatter — PreToolUse Write 钩子
+#
+# 在写入文件之前验证 .md 文件的 frontmatter 完整性：
+#   - agents/*.md        必须有：name, description, model, tools
+#   - **/SKILL.md        必须有：name, description
+#
+# Exit 2 + JSON → 阻止写入并展示原因
+# Exit 0         → 放行
+
+set -euo pipefail
+
+INPUT=$(cat)
+FILE_PATH=$(echo "$INPUT" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('file_path',''))" 2>/dev/null || echo "")
+CONTENT=$(echo "$INPUT"  | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('content',''))"   2>/dev/null || echo "")
+
+# 只处理 .md 文件
+if ! echo "$FILE_PATH" | grep -qE "\.md$"; then
+  exit 0
+fi
+
+# 判断文件类型
+IS_AGENT=false
+IS_SKILL=false
+
+if echo "$FILE_PATH" | grep -qE "(^|/)agents/[^/]+\.md$"; then
+  IS_AGENT=true
+fi
+
+if echo "$FILE_PATH" | grep -qE "(^|/)SKILL\.md$"; then
+  IS_SKILL=true
+fi
+
+# 不在校验范围内，放行
+if [ "$IS_AGENT" = false ] && [ "$IS_SKILL" = false ]; then
+  exit 0
+fi
+
+# 必须以 --- 开头（有 frontmatter）
+if ! echo "$CONTENT" | head -1 | grep -q "^---"; then
+  printf '{"decision":"block","reason":"[rune-dev] %s 缺少 frontmatter。\n\nAgent 必填：name, description, model, tools\nSkill 必填：name, description\n\n请在文件最开头添加 YAML frontmatter（--- ... ---）。"}\n' "$FILE_PATH"
+  exit 2
+fi
+
+# 提取 frontmatter 区块（第一个 --- 到第二个 --- 之间）
+FRONTMATTER=$(printf '%s' "$CONTENT" | awk '/^---/{c++; if(c==2) exit} c==1 && !/^---/{print}')
+
+# Agent 校验
+if [ "$IS_AGENT" = true ]; then
+  MISSING=""
+  for FIELD in "name" "description" "model" "tools"; do
+    if ! echo "$FRONTMATTER" | grep -q "^${FIELD}[[:space:]]*:"; then
+      MISSING="${MISSING}  - ${FIELD}\n"
+    fi
+  done
+  if [ -n "$MISSING" ]; then
+    printf '{"decision":"block","reason":"[rune-dev] Agent 文件 %s 缺少必要 frontmatter 字段：\n%s\n示例：\n---\nname: my-agent\ndescription: |\n  Use this agent when...\nmodel: claude-sonnet-4-6\ntools: [\"Read\", \"Grep\", \"Glob\"]\n---"}\n' "$FILE_PATH" "$(printf '%b' "$MISSING")"
+    exit 2
+  fi
+fi
+
+# Skill 校验
+if [ "$IS_SKILL" = true ]; then
+  MISSING=""
+  for FIELD in "name" "description"; do
+    if ! echo "$FRONTMATTER" | grep -q "^${FIELD}[[:space:]]*:"; then
+      MISSING="${MISSING}  - ${FIELD}\n"
+    fi
+  done
+  if [ -n "$MISSING" ]; then
+    printf '{"decision":"block","reason":"[rune-dev] Skill 文件 %s 缺少必要 frontmatter 字段：\n%s\n示例：\n---\nname: my-skill\ndescription: |\n  Use this skill when...\norigin: rune\n---"}\n' "$FILE_PATH" "$(printf '%b' "$MISSING")"
+    exit 2
+  fi
+fi
+
+exit 0
