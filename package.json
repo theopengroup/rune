@@ -1,0 +1,28 @@
+{
+  "name": "rune",
+  "version": "0.1.0",
+  "description": "Rune 转型向导 Claude Code 插件",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/rune.git"
+  },
+  "files": [
+    ".claude-plugin/",
+    "agents/",
+    "skills/",
+    "skills-library/",
+    "hooks/",
+    "templates/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude-code",
+    "rune",
+    "plugin",
+    "golang"
+  ]
+}

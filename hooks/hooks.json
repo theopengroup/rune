@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/session-start\"",
+            "async": false
+          }
+        ],
+        "description": "会话启动时注入 Rune 状态和提示",
+        "id": "rune:session-start"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/block-no-verify\"",
+            "async": false
+          }
+        ],
+        "description": "阻止 git commit --no-verify 绕过代码检查（Harness Engineering 核心实践）",
+        "id": "rune:block-no-verify"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/post-write-hint\"",
+            "async": true
+          }
+        ],
+        "description": "文件写入后提示运行相关测试（异步，不阻断）",
+        "id": "rune:post-write-hint"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "rune",
+  "version": "0.1.0",
+  "description": "Rune 转型向导：帮助软件开发团队系统化建立 AI 辅助开发体系。通过多 Agent 协作，引导开发者逐步完成 CLAUDE.md 编写、Skills 库建设、工作流设计，并提供成熟度度量与持续演进机制。",
+  "author": {
+    "name": "rune contributors"
+  },
+  "repository": "https://github.com/your-org/rune",
+  "license": "MIT",
+  "keywords": [
+    "rune",
+    "claude-code",
+    "transformation",
+    "harness-engineering",
+    "golang",
+    "skills",
+    "agents",
+    "maturity-model"
+  ],
+  "skills": [
+    "./skills/rune-setup",
+    "./skills/rune-status",
+    "./skills/rune-update"
+  ],
+  "agents": [
+    "./agents/transformation-planner.md",
+    "./agents/dev-transformer.md",
+    "./agents/test-transformer.md",
+    "./agents/ops-transformer.md",
+    "./agents/go-scanner.md",
+    "./agents/spec-reviewer.md",
+    "./agents/code-quality-reviewer.md"
+  ]
+}

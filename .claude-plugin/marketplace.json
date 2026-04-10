@@ -1,0 +1,15 @@
+{
+  "name": "rune-marketplace",
+  "description": "Rune 插件市场源",
+  "plugins": [
+    {
+      "name": "rune",
+      "description": "Rune 转型向导：系统化建立 AI 辅助开发体系",
+      "version": "0.1.0",
+      "source": "./",
+      "author": {
+        "name": "rune contributors"
+      }
+    }
+  ]
+}

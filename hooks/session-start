@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Rune 会话启动 Hook
+# 读取 rune-state.json，注入状态摘要作为会话上下文
+
+set -euo pipefail
+
+STATE_FILE="$(pwd)/.claude/rune-state.json"
+
+# 如果没有状态文件，静默退出（项目尚未完成 setup）
+if [ ! -f "$STATE_FILE" ]; then
+  exit 0
+fi
+
+# 读取关键字段
+LEVEL=$(node -e "const s=require('$STATE_FILE');console.log(s.maturityLevel||1)" 2>/dev/null || echo "1")
+LABEL=$(node -e "const s=require('$STATE_FILE');console.log(s.maturityLabel||'初识')" 2>/dev/null || echo "初识")
+OVERALL=$(node -e "const s=require('$STATE_FILE');console.log(s.overall||0)" 2>/dev/null || echo "0")
+FAILING=$(node -e "const s=require('$STATE_FILE');console.log((s.pressureTests&&s.pressureTests.failing&&s.pressureTests.failing.length)||0)" 2>/dev/null || echo "0")
+UPGRADE=$(node -e "const s=require('$STATE_FILE');console.log(s.availableUpgrade||'')" 2>/dev/null || echo "")
+
+# 构建状态摘要
+SESSION_CONTEXT=""
+
+if [ "$FAILING" -gt "0" ]; then
+  SESSION_CONTEXT="[Rune] ⚠️  有 ${FAILING} 个压力测试失败，建议运行 /rune-update 修复。"
+fi
+
+if [ -n "$UPGRADE" ]; then
+  if [ -n "$SESSION_CONTEXT" ]; then
+    SESSION_CONTEXT="${SESSION_CONTEXT} "
+  fi
+  SESSION_CONTEXT="${SESSION_CONTEXT}[Rune] 📦 有新的最佳实践可用（${UPGRADE}），运行 /rune-update 升级。"
+fi
+
+# 如果没有需要提示的内容，静默退出
+if [ -z "$SESSION_CONTEXT" ]; then
+  exit 0
+fi
+
+# JSON 转义
+SESSION_CONTEXT_ESCAPED=$(printf '%s' "$SESSION_CONTEXT" | python3 -c "import json,sys; print(json.dumps(sys.stdin.read())[1:-1])" 2>/dev/null || echo "$SESSION_CONTEXT")
+
+# 根据平台输出不同格式
+if [ -n "${CURSOR_PLUGIN_ROOT:-}" ]; then
+  printf '{\n  "additional_context": "%s"\n}\n' "$SESSION_CONTEXT_ESCAPED"
+elif [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -z "${COPILOT_CLI:-}" ]; then
+  printf '{\n  "hookSpecificOutput": {\n    "additionalContext": "%s"\n  }\n}\n' "$SESSION_CONTEXT_ESCAPED"
+else
+  printf '{\n  "additionalContext": "%s"\n}\n' "$SESSION_CONTEXT_ESCAPED"
+fi

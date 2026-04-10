@@ -1,0 +1,241 @@
+{
+  "version": "2026-Q2",
+  "lastUpdated": "2026-04-10",
+  "description": "Rune 技能目录。builtin = 本插件编写和维护，权威来源在本地；external = 第三方社区 skill，运行时从原始仓库拉取。",
+
+  "sources": {
+    "builtin": {
+      "description": "本插件编写维护，离线可用，版本随插件锁定",
+      "basePath": "./",
+      "requireNetwork": false
+    },
+    "ecc": {
+      "description": "Everything Claude Code — 生产级广覆盖 skill 库",
+      "baseUrl": "https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/skills/",
+      "indexUrl": "https://raw.githubusercontent.com/affaan-m/everything-claude-code/main/.claude-plugin/plugin.json",
+      "requireNetwork": true,
+      "enabled": false
+    },
+    "superpowers": {
+      "description": "Superpowers — 强制工作流 skill 库",
+      "baseUrl": "https://raw.githubusercontent.com/obra/superpowers/main/skills/",
+      "indexUrl": "https://raw.githubusercontent.com/obra/superpowers/main/.claude-plugin/plugin.json",
+      "requireNetwork": true,
+      "enabled": false
+    },
+    "company-internal": {
+      "description": "公司内部 skill 仓库，由用户配置地址",
+      "baseUrl": "${Rune_COMPANY_SKILLS_URL}",
+      "requireNetwork": true,
+      "requireAuth": true,
+      "enabled": false
+    }
+  },
+
+  "builtin": {
+    "description": "本插件编写的所有 skill。语言之间无差异，统一本地存储，统一版本管理。",
+
+    "universal": [
+      {
+        "id": "tdd-workflow",
+        "source": "builtin",
+        "name": "TDD 工作流",
+        "path": "./universal/tdd-workflow",
+        "tier": "recommended",
+        "solves": "Claude 经常直接写实现，跳过测试",
+        "ironLaw": true,
+        "tags": ["testing", "workflow", "quality"]
+      },
+      {
+        "id": "systematic-debugging",
+        "source": "builtin",
+        "name": "系统化调试",
+        "path": "./universal/systematic-debugging",
+        "tier": "recommended",
+        "solves": "Claude 遇到 bug 倾向于猜测修复，不做根因分析",
+        "ironLaw": true,
+        "tags": ["debugging", "quality"]
+      },
+      {
+        "id": "brainstorming",
+        "source": "builtin",
+        "name": "设计优先",
+        "path": "./universal/brainstorming",
+        "tier": "recommended",
+        "solves": "Claude 跳过设计直接写代码",
+        "hardGate": true,
+        "tags": ["design", "workflow", "planning"]
+      },
+      {
+        "id": "writing-plans",
+        "source": "builtin",
+        "name": "任务拆解计划",
+        "path": "./universal/writing-plans",
+        "tier": "recommended",
+        "solves": "Claude 一次性实现太多，难以追踪和验证",
+        "tags": ["planning", "workflow"]
+      },
+      {
+        "id": "subagent-driven-dev",
+        "source": "builtin",
+        "name": "子 Agent 驱动开发",
+        "path": "./universal/subagent-driven-dev",
+        "tier": "advanced",
+        "solves": "缺乏结构化的多 Agent 协作工作流",
+        "tags": ["agents", "workflow", "advanced"]
+      }
+    ],
+
+    "golang": [
+      {
+        "id": "go-error-handling",
+        "source": "builtin",
+        "name": "Go 错误处理约定",
+        "path": "./golang/go-error-handling",
+        "tier": "recommended",
+        "solves": "Claude 使用标准 errors 包而非项目自定义错误类型",
+        "autoDetect": ["AppError", "BusinessError", "DomainError", "pkg/errors"],
+        "tags": ["golang", "error-handling", "conventions"]
+      },
+      {
+        "id": "go-interface-design",
+        "source": "builtin",
+        "name": "Go 接口设计规范",
+        "path": "./golang/go-interface-design",
+        "tier": "recommended",
+        "solves": "Claude 不遵循 interface-first 设计，或将 interface 放在错误的包",
+        "autoDetect": ["internal/repo", "interface{}", "Repository"],
+        "tags": ["golang", "design", "interfaces"]
+      },
+      {
+        "id": "go-testing-patterns",
+        "source": "builtin",
+        "name": "Go 测试模式",
+        "path": "./golang/go-testing-patterns",
+        "tier": "recommended",
+        "solves": "Claude 写出脆弱的测试、滥用 mock、或不使用项目测试工具",
+        "autoDetect": ["testify", "suite", "sqlmock", "miniredis", "testcontainers"],
+        "tags": ["golang", "testing", "patterns"]
+      },
+      {
+        "id": "go-concurrency-review",
+        "source": "builtin",
+        "name": "Go 并发安全审查",
+        "path": "./golang/go-concurrency-review",
+        "tier": "advanced",
+        "solves": "Claude 生成有数据竞争风险的并发代码",
+        "autoDetect": ["go func", "chan ", "sync.", "goroutine"],
+        "tags": ["golang", "concurrency", "safety"]
+      },
+      {
+        "id": "go-build-resolver",
+        "source": "builtin",
+        "name": "Go 构建失败分析",
+        "path": "./golang/go-build-resolver",
+        "tier": "optional",
+        "solves": "构建失败时 Claude 无法有效定位和修复",
+        "tags": ["golang", "build", "debugging"]
+      }
+    ],
+
+    "java": {
+      "status": "planned",
+      "note": "Java / Spring Boot 支持规划中，编写完成后与 golang 采用完全相同的本地存储结构"
+    },
+
+    "python": {
+      "status": "planned",
+      "note": "Python 支持规划中，编写完成后与 golang 采用完全相同的本地存储结构"
+    }
+  },
+
+  "external": {
+    "description": "第三方社区 skill。不打包进插件，安装时从原始仓库拉取，保持内容最新。推荐时标注来源和网络依赖。",
+
+    "ecc": [
+      {
+        "id": "ecc-api-design",
+        "source": "ecc",
+        "name": "API 设计规范",
+        "skillPath": "api-design/SKILL.md",
+        "tier": "recommended",
+        "solves": "REST API 设计缺乏规范，Claude 生成不一致的接口",
+        "tags": ["api", "design", "rest"]
+      },
+      {
+        "id": "ecc-knowledge-ops",
+        "source": "ecc",
+        "name": "知识管理（多层存储）",
+        "skillPath": "knowledge-ops/SKILL.md",
+        "tier": "advanced",
+        "solves": "项目知识散落，Claude 无法有效复用历史决策",
+        "tags": ["knowledge", "memory", "advanced"]
+      },
+      {
+        "id": "ecc-security-review",
+        "source": "ecc",
+        "name": "安全审查",
+        "skillPath": "security-review/SKILL.md",
+        "tier": "recommended",
+        "solves": "Claude 生成的代码缺乏安全审查",
+        "tags": ["security", "review", "quality"]
+      },
+      {
+        "id": "ecc-architecture-decision",
+        "source": "ecc",
+        "name": "架构决策记录（ADR）",
+        "skillPath": "architecture-decision-records/SKILL.md",
+        "tier": "optional",
+        "solves": "重要架构决策没有记录，新成员无法理解设计背景",
+        "tags": ["architecture", "documentation", "adr"]
+      }
+    ],
+
+    "superpowers": [
+      {
+        "id": "sp-receiving-code-review",
+        "source": "superpowers",
+        "name": "接收 Code Review 反馈",
+        "skillPath": "receiving-code-review/SKILL.md",
+        "tier": "optional",
+        "solves": "Claude 处理 CR 反馈时行为不一致",
+        "tags": ["code-review", "workflow", "collaboration"]
+      },
+      {
+        "id": "sp-finishing-branch",
+        "source": "superpowers",
+        "name": "完成开发分支",
+        "skillPath": "finishing-a-development-branch/SKILL.md",
+        "tier": "optional",
+        "solves": "分支合并前缺乏系统性检查",
+        "tags": ["git", "workflow", "merge"]
+      }
+    ]
+  },
+
+  "installBehavior": {
+    "builtin": "从本地 path 复制 SKILL.md 到项目 .claude/skills/{id}/",
+    "external": "从 sources[source].baseUrl + skillPath 拉取内容，写入项目 .claude/skills/{id}/，同时在 rune-state.json 记录来源 URL 和拉取时间"
+  },
+
+  "practicesChangelog": [
+    {
+      "version": "2026-Q2",
+      "date": "2026-04-10",
+      "changes": [
+        "重构：统一 builtin/external 来源模型，golang 与 universal 采用相同本地策略",
+        "新增：external 区块收录 ECC 和 Superpowers 社区 skills",
+        "新增：sources 配置块，支持公司内部 skill 仓库",
+        "新增：java/python 规划占位，说明未来采用相同本地策略",
+        "新增：installBehavior 明确两种来源的安装机制"
+      ]
+    },
+    {
+      "version": "2026-Q1",
+      "date": "2026-01-15",
+      "changes": [
+        "初始版本：5个 universal + 5个 golang builtin skills"
+      ]
+    }
+  ]
+}

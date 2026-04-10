@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# 阻止 git commit --no-verify
+# 来源：ECC / Harness Engineering 核心实践
+# 原因：--no-verify 会绕过 pre-commit 钩子，可能提交不合规代码
+
+set -euo pipefail
+
+# 读取即将执行的命令（由 Claude Code 通过 stdin 传入）
+INPUT=$(cat)
+COMMAND=$(echo "$INPUT" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('command',''))" 2>/dev/null || echo "$INPUT")
+
+# 检测是否包含 --no-verify
+if echo "$COMMAND" | grep -qE "git\s+commit.*--no-verify|git\s+commit.*-n\b"; then
+  # Exit code 2：阻止执行并输出反馈
+  printf '{"decision": "block", "reason": "禁止使用 --no-verify 绕过 pre-commit 检查。\n\n如果 pre-commit 失败，请修复问题而不是跳过检查。\n如果确实需要临时跳过（紧急情况），请先告知用户并获得明确确认。"}\n'
+  exit 2
+fi
+
+exit 0
