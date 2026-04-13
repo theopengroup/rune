@@ -1,12 +1,12 @@
 {
-  "name": "rune",
+  "name": "rune-harness",
   "version": "0.1.0",
   "description": "Rune 转型向导 Claude Code 插件",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-org/rune.git"
+    "url": "https://github.com/theopengroup/rune-harness.git"
   },
   "files": [
     ".claude-plugin/",
