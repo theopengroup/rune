@@ -6,7 +6,7 @@
       "name": "rune",
       "description": "Rune 转型向导：系统化建立 AI 辅助开发体系",
       "version": "0.1.0",
-      "source": "./",
+      "source": "https://github.com/theopengroup/rune-harness",
       "author": {
         "name": "rune contributors"
       }

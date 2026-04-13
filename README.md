@@ -1,29 +1,66 @@
-# rune
+# rune-harness
 
 > **Forge your AI development harness, one rune at a time.**
 
-`rune` 是一个 Claude Code 插件，通过多 Agent 协作，引导开发团队系统化完成 AI 辅助开发转型——从 CLAUDE.md 编写、Skills 库建设到子 Agent 工作流设计，逐步建立属于自己项目的 AI 开发 Harness。
+A Claude Code plugin that guides development teams through AI-assisted development transformation via multi-agent collaboration — systematically building CLAUDE.md, Skills libraries, and agent workflows to establish a complete AI development harness for your project.
 
-## 核心理念
+[中文](#中文) | [English](#english)
 
-**Harness First**：不只是生成文档，而是建立完整的约束 + 工具 + 反馈循环体系。
+---
 
-**Confirm, Don't Generate**：AI 分析项目证据 → 逐条推荐 → 开发者确认，每一行产出都经过开发者决策。
+## English
 
-**Compounding Improvement**：每次改进防止一类未来失败，随时间复利增长。
+### What is rune-harness?
 
-## 安装
+`rune-harness` is a **Claude Code plugin** that helps software teams move from ad-hoc AI usage to a systematic, compounding AI development practice. Instead of generating files blindly, it interviews your codebase and your team, then proposes each convention one at a time for your confirmation.
+
+**Core principles**:
+
+- **Harness First** — Build constraints + tools + feedback loops, not just documentation
+- **Confirm, Don't Generate** — AI analyzes evidence → proposes → developer confirms. Every output is a deliberate decision
+- **Compounding Improvement** — Each improvement prevents a class of future failures
+
+### Installation
 
 ```bash
-# 克隆到 Claude Code 插件目录
-git clone https://github.com/your-org/rune.git ~/.claude/plugins/rune
+# Clone to Claude Code plugins directory
+git clone https://github.com/theopengroup/rune-harness.git ~/.claude/plugins/rune-harness
 
-# 或通过市场安装（配置后）
-# /plugin marketplace add https://github.com/your-org/rune
-# /plugin install rune@rune-marketplace
+# Or install via marketplace (after configuration)
+# /plugin install rune@rune-harness-marketplace
 ```
 
-## 使用方式
+### Commands
+
+| Command | Description |
+|---------|-------------|
+| `/rune` | Launch the Rune transformation wizard (first-time setup) |
+| `/rune-status` | View current maturity level and coverage dashboard |
+| `/rune-update` | Continuously improve your harness based on feedback |
+
+### Language Support
+
+| Language | Status |
+|----------|--------|
+| Go | ✅ Full support |
+| Java / Spring Boot | 🔜 Planned |
+| Python | 🔜 Planned |
+
+---
+
+## 中文
+
+### rune-harness 是什么？
+
+`rune-harness` 是一个 **Claude Code 插件**，通过多 Agent 协作，引导开发团队系统化完成 AI 辅助开发转型——从 CLAUDE.md 编写、Skills 库建设到子 Agent 工作流设计，逐步建立属于自己项目的 AI 开发 Harness。
+
+### 安装
+
+```bash
+git clone https://github.com/theopengroup/rune-harness.git ~/.claude/plugins/rune-harness
+```
+
+### 使用命令
 
 | 命令 | 说明 |
 |------|------|
@@ -31,41 +68,43 @@ git clone https://github.com/your-org/rune.git ~/.claude/plugins/rune
 | `/rune-status` | 查看当前成熟度与覆盖度看板 |
 | `/rune-update` | 基于近期使用反馈持续优化 Harness |
 
-## 支持语言
+---
 
-| 语言 | 状态 |
-|------|------|
-| Go | ✅ 完整支持 |
-| Java / Spring Boot | 🔜 规划中 |
-| Python | 🔜 规划中 |
-
-## 插件架构
+## Plugin Architecture
 
 ```
-rune/
-├── skills/            # 对外暴露的触发入口
-├── agents/            # 多 Agent 角色定义
-├── skills-library/    # 内置可安装技能库
-│   ├── universal/     # 语言无关通用技能
-│   └── golang/        # Go 专属技能
-├── hooks/             # 生命周期钩子
-└── templates/         # CLAUDE.md 生成模板
+rune-harness/
+├── skills/            # User-facing skill entry points
+├── agents/            # Multi-agent role definitions
+├── skills-library/    # Installable skills catalog
+│   ├── universal/     # Language-agnostic skills
+│   └── golang/        # Go-specific skills
+├── hooks/             # Lifecycle hooks
+└── templates/         # CLAUDE.md generation templates
 ```
 
-## 多 Agent 设计
+## Multi-Agent Design
 
-- **转型规划师**：扫描项目，制定路线图，协调各专家
-- **开发转型专家**：CLAUDE.md + Skills + 开发工作流
-- **测试转型专家**：测试策略 + TDD 工作流 + 测试 Harness
-- **运维转型专家**：CI/CD 集成 + 部署工作流
-- **Go 扫描器**：深度分析 Go 项目结构与约定
+| Agent | Role |
+|-------|------|
+| **transformation-planner** | Scans project, builds roadmap, coordinates specialists |
+| **dev-transformer** | CLAUDE.md + Skills + development workflows |
+| **test-transformer** | Test strategy + TDD workflow + test harness |
+| **ops-transformer** | CI/CD integration + deployment workflows |
+| **go-scanner** | Deep analysis of Go project structure and conventions |
+| **spec-reviewer** | Spec compliance review after each implementation |
+| **code-quality-reviewer** | Code quality review with >80% confidence threshold |
 
-## Rune 成熟度等级
+## Rune Maturity Levels
 
-| 等级 | 名称 | AI 代码贡献率 |
-|------|------|-------------|
-| L1 | 初识 | < 10% |
-| L2 | 工具化 | 10–25% |
-| L3 | 系统化 | 25–40% |
-| L4 | 流程化 | 40–60% |
-| L5 | 智能化 | 60%+ |
+| Level | Name | AI Code Contribution |
+|-------|------|---------------------|
+| L1 | Aware | < 10% |
+| L2 | Tooled | 10–25% |
+| L3 | Systematic | 25–40% |
+| L4 | Workflow-driven | 40–60% |
+| L5 | Intelligent | 60%+ |
+
+## License
+
+MIT
